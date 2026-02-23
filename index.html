@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Musculoskeletal simulation of limb movement biomechanics in Drosophila melanogaster. First 3D, data-driven musculoskeletal model of Drosophila legs in OpenSim and MuJoCo.">
+  <meta name="keywords" content="Drosophila, musculoskeletal, muscle simulation, biomechanics, NeuroMechFly, OpenSim, MuJoCo, Hill-type muscle, motor control">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musculoskeletal Simulation of Drosophila Limb Biomechanics</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="./static/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="./static/js/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+
+  <style>
+    /* ── Palette ─────────────────────────────────────────── */
+    :root {
+      --coral:      #F4845F;
+      --coral-dark: #d9623d;
+      --page-bg:    #f8f8f8;
+      --card-bg:    rgba(220, 220, 220, 0.30);
+      --card-border:rgba(180, 180, 180, 0.35);
+      --card-shadow:0 6px 30px rgba(0, 0, 0, 0.07);
+    }
+
+    /* ── Base ────────────────────────────────────────────── */
+    body {
+      background-color: var(--page-bg);
+    }
+
+    /* ── Navbar ──────────────────────────────────────────── */
+    .navbar {
+      background-color: var(--page-bg);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .navbar-item:hover { color: var(--coral) !important; }
+
+    /* ── Hero ────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(160deg, #ffffff 0%, #efefef 100%);
+    }
+    .hero.teaser {
+      background: var(--page-bg);
+    }
+
+    /* ── Publication title ───────────────────────────────── */
+    .publication-title {
+      color: #1a1a1a;
+    }
+
+    /* ── Author links ────────────────────────────────────── */
+    .publication-authors a {
+      color: var(--coral-dark);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .publication-authors a:hover {
+      color: var(--coral);
+      text-decoration: underline;
+    }
+
+    /* ── Venue badge ─────────────────────────────────────── */
+    .venue-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--coral) 0%, #ffb347 100%);
+      color: #fff;
+      padding: 0.28rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      box-shadow: 0 2px 12px rgba(244,132,95,0.35);
+    }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn-coral {
+      background: var(--coral) !important;
+      border-color: var(--coral) !important;
+      color: #fff !important;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .btn-coral:hover {
+      background: var(--coral-dark) !important;
+      border-color: var(--coral-dark) !important;
+      color: #fff !important;
+      transform: translateY(-1px);
+    }
+
+    /* ── Section headings ────────────────────────────────── */
+    .section-title {
+      color: var(--coral-dark);
+    }
+
+    /* ── Abstract card ───────────────────────────────────── */
+    .abstract-card {
+      background: var(--card-bg);
+      border-left: 4px solid var(--coral);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* ── Result cards ────────────────────────────────────── */
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2rem 2.5rem;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 2.5rem;
+      transition: box-shadow 0.2s;
+    }
+    .result-card:hover {
+      box-shadow: 0 10px 40px rgba(244, 132, 95, 0.16);
+    }
+
+    /* ── Figure captions ─────────────────────────────────── */
+    .fig-caption {
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      color: #888;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* ── BibTeX ──────────────────────────────────────────── */
+    #BibTeX .title { color: var(--coral-dark); }
+    #BibTeX pre {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .footer {
+      background: #efefef;
+      border-top: 1px solid var(--card-border);
+    }
+    .footer a { color: var(--coral-dark); }
+    .footer .icon-link { color: var(--coral); }
+    .footer .icon-link:hover { color: var(--coral-dark); }
+
+    /* ── Teaser subtitle ─────────────────────────────────── */
+    .teaser-caption {
+      color: #555;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* ── Video / image rounding ──────────────────────────── */
+    .media-box {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(244,132,95,0.12);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://www.epfl.ch/labs/ramdya-lab/">
+        <span class="icon"><i class="fas fa-home"></i></span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+
+          <h1 class="title is-1 publication-title">
+            Musculoskeletal simulation of limb movement biomechanics in
+            <i>Drosophila melanogaster</i>
+          </h1>
+
+          <!-- Authors -->
+          <div class="is-size-5 publication-authors" style="margin-top: 0.75rem;">
+            <span class="author-block">
+              <a href="https://gizemozd.github.io">Pembe Gizem Özdil</a><sup>*,1,2</sup>,</span>
+            <span class="author-block">
+              <a href="https://chuanfang-ning.github.io/">Chuanfang Ning</a><sup>*,1</sup>,</span>
+            <span class="author-block">
+              <a href="https://people.epfl.ch/jasper.phelps?lang=en">Jasper S. Phelps</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a href="https://swangchen.me/">Sibo Wang-Chen</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a href="https://www.elishaguy.com/">Guy Elisha</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a href="https://www.uni-bonn.de/en/research-and-teaching/research-profile/transdisciplinary-research-areas/tra-6-sustainable-futures/members-directory/alexander-blanke">Alexander Blanke</a><sup>3</sup>,</span>
+            <span class="author-block">
+              <a href="https://www.epfl.ch/labs/biorob/people/ijspeert/">Auke Ijspeert</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a href="https://people.epfl.ch/pavan.ramdya?lang=en">Pavan Ramdya</a><sup>1</sup></span>
+          </div>
+
+          <!-- Affiliation + equal contrib -->
+          <div class="is-size-5 publication-authors" style="margin-top: 0.5rem;">
+            <span class="author-block" style="color:#555;"><sup>1</sup>École Polytechnique Fédérale de Lausanne (EPFL)</span>
+          </div>
+          <div class="is-size-5 publication-authors" style="margin-top: 0.5rem;">
+            <span class="author-block" style="color:#555;"><sup>2</sup>Kempner Institute, Harvard University</span>
+          </div>
+          <div class="is-size-5 publication-authors" style="margin-top: 0.5rem;">
+            <span class="author-block" style="color:#555;"><sup>3</sup>University of Bonn</span>
+          </div>
+          <div class="is-size-6 publication-authors" style="margin-top: 0.2rem; color: #888;">
+            <span class="author-block"><sup>*</sup>Equal contribution</span>
+          </div>
+
+          <!-- Venue badge -->
+          <div style="margin-top: 0.9rem;">
+            <span class="venue-badge"><a href="https://openreview.net/group?id=ICLR.cc/2026/Conference#tab-accept-poster">ICLR 2026</a></span>
+          </div>
+
+          <!-- Link buttons -->
+          <div class="column has-text-centered" style="margin-top: 0.5rem;">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded btn-coral">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2509.06426" class="external-link button is-normal is-rounded btn-coral">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/gizemozd/FlyMimic" class="external-link button is-normal is-rounded btn-coral">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Teaser: video + Fig1 -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+
+      <div class="media-box">
+        <video autoplay muted loop playsinline style="width: 100%; display: block;">
+          <source src="./static/videos/Video2_mujoco_ppo_demo.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
+        Muscle-actuated imitation learning in MuJoCo: a PPO policy drives 15 muscle-tendon units
+        to reproduce recorded <i>Drosophila</i> locomotion kinematics. Colors indicate activation level, ranging from blue (inactive) to red (fully active).
+      </p>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Interactive Demo -->
+<section class="section" style="padding-bottom: 0;">
+  <div class="container is-max-desktop">
+    <div class="result-card" style="padding: 1.75rem 2rem;">
+      <h2 class="title is-3 section-title" style="margin-bottom: 1rem;">Interactive Demo</h2>
+      <p class="has-text-centered fig-caption" style="margin-top: 0.75rem;">
+        An interactive demo of our musculoskeletal model, running MuJoCo in your browser via <a href="https://github.com/zalo/mujoco_wasm">MuJoCo WebAssembly</a>.
+        You can drag to rotate and scroll to zoom using your mouse. Click on the "Actuators" drop-down to visualize and modify muscle activations to see their effect on joint movements. Note that loading may take up to 30 seconds.
+      </p>
+      <div id="mujoco-demo"
+           style="position: relative; width: 100%; aspect-ratio: 16/9;
+                  border-radius: 12px; overflow: hidden;
+                  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+                  background: #ebebea;">
+        <div id="loading"
+             style="position: absolute; top: 50%; left: 50%;
+                    transform: translate(-50%,-50%);
+                    color: #555; font-family: sans-serif; font-size: 16px; z-index: 10;">
+          Loading simulation…
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script type="module" src="./static/demo/assets/index-DyQUKGAi.js"></script>
+
+
+<!-- Fig1 continues in teaser -->
+<section class="hero teaser" style="padding-top: 0;">
+  <div class="container is-max-desktop">
+    <div class="hero-body" style="padding-top: 2rem;">
+
+      <div style="margin-top: 0;" class="media-box">
+        <img src="./static/images/Fig1_model_v2_PR.png"
+             alt="Pipeline to develop Drosophila leg musculoskeletal models"
+             style="width: 100%; display: block;">
+      </div>
+      <p class="has-text-centered fig-caption">
+        <b>Pipeline overview:</b> Anatomical X-ray data establishes the anatomical mapping in the musculoskeletal model; 3D pose estimation from behaving flies is then used to optimize the unknown parameters of the muscle model, and ultimately to drive muscle-actuated imitation learning in MuJoCo.
+      </p>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Abstract -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 section-title">Abstract</h2>
+        <div class="abstract-card has-text-justified">
+          <p>
+            Computational models are critical for advancing our understanding of how neural, biomechanical, and physical systems interact to orchestrate animal behaviors. Despite the availability of near-complete reconstructions of the <i>Drosophila melanogaster</i> central nervous system, musculature, and exoskeleton, anatomically and physically grounded models of fly leg muscles are still missing. These models provide <b>an indispensable bridge between motor neuron activity and joint movements</b>.
+          </p>
+          <p style="margin-top:0.75rem; margin-bottom:0;">
+            Here, we introduce <b>the first 3D, data-driven musculoskeletal model of <i>Drosophila</i> legs</b>, implemented in both OpenSim and MuJoCo simulation environments. Our model incorporates a Hill-type muscle representation based on high-resolution X-ray scans from multiple fixed specimens. We present a pipeline for constructing muscle models using morphological imaging data and for optimizing unknown muscle parameters specific to the fly. We then combine our musculoskeletal models with detailed 3D pose estimation data from behaving flies to achieve muscle-actuated behavioral replay in OpenSim. <b>Simulations of muscle activity across diverse walking and grooming behaviors predict coordinated muscle synergies that can be tested experimentally.</b> Furthermore, by training imitation learning policies in MuJoCo, we test the effect of different passive joint properties on learning speed and find that damping and stiffness facilitate learning. Overall, our model enables the investigation of motor control in an experimentally tractable model organism, providing insights into how biomechanics contribute to the generation of complex limb movements. Moreover, our model can be used to control embodied artificial agents to generate naturalistic and compliant locomotion in simulated environments.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Results -->
+<section class="section" style="padding-top: 0;">
+  <div class="container is-max-desktop">
+
+    <!-- Figure 2 -->
+    <div class="result-card">
+      <h2 class="title is-3 section-title">Muscle Reconstructions</h2>
+      <div class="content has-text-justified">
+        <p>
+          To reconstruct front leg muscles, we used multiple high-resolution X-ray datasets, each capturing different
+          foreleg postures. We annotated muscle fibers spanning the thorax–coxa, coxa–trochanter, and femur–tibia joints, and modeled <b>15 muscle-tendon units
+          (MTUs)</b> per foreleg, capturing <b>12 of the 19 anatomically distinct muscle groups</b>.
+        </p>
+      </div>
+      <div class="media-box">
+        <img src="./static/images/Fig2_dataset_v2_PR.png"
+             alt="Front leg muscle reconstructions from X-ray data and OpenSim"
+             style="width: 100%; display: block;">
+      </div>
+      <p class="has-text-centered fig-caption">
+        <b>Reconstructed muscle dataset and musculoskeletal model of the front legs:</b> Front leg muscle reconstructions from high-resolution X-ray scans
+        visualized in Blender (left), and corresponding muscle-tendon units implemented in
+        OpenSim (right). Colors denote anatomically grouped muscles.
+      </p>
+    </div>
+
+    <!-- Figure 3 -->
+    <div class="result-card">
+      <h2 class="title is-3 section-title">Muscle Model Optimization</h2>
+      <div class="content has-text-justified">
+        <p>
+          Experimental data pertaining to muscle physiological parameters (e.g., maximum isometric force) in the fly legs are limited. We therefore explored parameter values through multi-objective optimization using NSGA-II in a biologically plausible value range per parameter. For each candidate parameter set, static optimization inferred muscle activations from reference joint angles, and forward dynamics simulated
+          joint trajectories. To avoid overfitting, optimization was performed across two behaviors—<b>antennal grooming</b> and <b>locomotion</b>—retaining solutions that
+          performed well for both. <b>Our model correctly reproduces opposing moment arm signs for flexor and extensor muscles</b>, consistent with their known functional roles.
+        </p>
+      </div>
+      <div class="media-box">
+        <img src="./static/images/Fig3_optimization_V3_GO.png"
+             alt="Optimization and assessment of muscle model parameters"
+             style="width: 100%; display: block;">
+      </div>
+      <p class="has-text-centered fig-caption">
+        <b>Hill-type muscle model and optimization of muscle parameters:</b> Hill-type muscle model schematic (A) and optimization pipeline (B).
+      </p>
+
+      <div class="media-box">
+        <video autoplay muted loop playsinline style="width: 100%; display: block;">
+          <source src="./static/videos/Video1-OpensimvsKR_.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
+        Kinematic replay of the ground truth joint angles (left) vs. forward dynamics simulation using optimized muscle parameters (right) in OpenSim.
+      </p>
+
+    </div>
+
+    <!-- Figure 4 -->
+    <div class="result-card">
+      <h2 class="title is-3 section-title">Muscle Synergies During Walking and Grooming</h2>
+      <div class="content has-text-justified">
+        <p>
+          Using OpenSim's static optimization, we estimated muscle activations during forward
+          walking and grooming. Applying Non-negative Matrix Factorization (NMF), we find that
+          just <b>three muscle primitives explain over 90% of the variance</b> in muscle activity
+          across both behaviors. These synergies exhibit distinct temporal dynamics and
+          task-specific muscle weights—predicting that <b>the fly flexibly repurposes the same musculature for different behaviors</b> by engaging distinct, task-specific synergies.
+        </p>
+      </div>
+      <div class="media-box">
+        <img src="./static/images/Fig4_synergies_v3_GO.png"
+             alt="Predicting muscle synergies from simulated muscle activations in OpenSim"
+             style="width: 100%; display: block;">
+      </div>
+      <p class="has-text-centered fig-caption">
+        <b>Investigating muscle synergies during walking and grooming:</b> Simulated joint angle trajectories (A), muscle activation dynamics (B),
+        variance explained by NMF synergies (C), synergy time courses (D), and synergy weight
+        matrix (E) during locomotion and grooming.
+      </p>
+    </div>
+
+    <!-- Figure 5 -->
+    <div class="result-card">
+      <h2 class="title is-3 section-title">Passive Joint Properties Facilitate Imitation Learning</h2>
+      <div class="content has-text-justified">
+        <p>
+          To study muscle-driven control strategies, we trained PPO policies in MuJoCo to imitate
+          animal kinematics. We systematically varied passive joint properties—stiffness, damping,
+          and armature—across four conditions. We find that <b>combining stiffness and damping
+          yields the fastest learning and highest performance</b>, supporting the hypothesis that
+          passive mechanics offload control effort from the neural controller, allowing the policy
+          to focus on producing coordinated muscle patterns rather than correcting instability.
+        </p>
+      </div>
+      <div class="media-box">
+        <img src="./static/images/Fig5_imitlearn_v2_PR.png"
+             alt="The impact of passive joint properties on imitation learning"
+             style="width: 100%; display: block;">
+      </div>
+      <p class="has-text-centered fig-caption">
+        <b>Joint passive properties facilitate imitation learning:</b> Passive joint property conditions (A–B), imitation learning reward
+        curves (C), early vs. late performance statistics (D), joint angle tracking (E), and
+        time-averaged muscle activations (F).
+      </p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- Ground Locomotion -->
+<section class="section" style="padding-top: 0;">
+  <div class="container is-max-desktop">
+    <div class="result-card">
+      <h2 class="title is-3 section-title">Ground Locomotion</h2>
+      <div class="content has-text-justified">
+        <p>
+          The muscle parameter optimization and imitation learning experiments described above were performed without contact forces: the fly model moves through free space while tracking recorded joint angle trajectories. Despite this, the optimized musculoskeletal model <b>transfers to ground locomotion without any additional training or fine-tuning</b>, suggesting that the muscles produces sufficent forces to support the body weight.
+        </p>
+      </div>
+      <div class="media-box">
+        <video autoplay muted loop playsinline style="width: 100%; display: block;">
+          <source src="./static/videos/Video3-locomotion_contact_LFmuscle_.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
+        The muscle-actuated model walking on the ground in MuJoCo.
+        The front legs are actuated by the muscle model while the middle and hind legs are actuated by direct torque control to provide support.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- BibTeX -->
+<section class="section" id="BibTeX" style="padding-top: 0;">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{ozdil2025musculofly,
+      title={Musculoskeletal simulation of limb movement biomechanics in Drosophila melanogaster},
+      author={Pembe Gizem Özdil and Chuanfang Ning and Jasper S. Phelps and Sibo Wang-Chen and Guy Elisha and Alexander Blanke and Auke Ijspeert and Pavan Ramdya},
+      year={2025},
+      eprint={2509.06426},
+      archivePrefix={arXiv},
+      primaryClass={q-bio.NC},
+      url={https://arxiv.org/abs/2509.06426},
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered" style="color: #888; font-size: 0.9rem;">
+          <p>
+            Template adapted from <a href="https://nerfies.github.io">Nerfies</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
