@@ -274,14 +274,13 @@
     <div class="hero-body">
 
       <div class="media-box">
-        <video autoplay muted loop playsinline style="width: 100%; display: block;">
-          <source src="./static/videos/Video2_mujoco_ppo_demo.mp4" type="video/mp4">
+        <video autoplay controls muted loop playsinline preload="metadata" poster="./static/videos/ppo-poster.jpg" style="width: 100%; display: block;">
+          <source src="./static/videos/ppo-whole-fly.mp4" type="video/mp4">
         </video>
       </div>
 
       <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
-        Muscle-actuated imitation learning in MuJoCo: a PPO policy drives 15 muscle-tendon units
-        to reproduce recorded <i>Drosophila</i> locomotion kinematics. Colors indicate activation level, ranging from blue (inactive) to red (fully active).
+        <b>Ground truth vs. PPO, viewed from the left.</b> Recorded joint angles are replayed on the left; the policy used in the original paper video is shown on the right, on the same clock. Colors show activation of the 15 left-foreleg muscle–tendon units. Other legs provide static anatomical context. Playback: 0.06× biological speed.
       </p>
 
     </div>
