@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="description"
@@ -12,12 +12,10 @@
         rel="stylesheet">
 
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
   <link rel="stylesheet" href="./static/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <link rel="icon" href="./static/images/favicon.svg">
 
-  <script src="./static/js/jquery.min.js"></script>
   <script defer src="./static/js/fontawesome.all.min.js"></script>
 
   <style>
@@ -35,13 +33,6 @@
     body {
       background-color: var(--page-bg);
     }
-
-    /* ── Navbar ──────────────────────────────────────────── */
-    .navbar {
-      background-color: var(--page-bg);
-      border-bottom: 1px solid var(--card-border);
-    }
-    .navbar-item:hover { color: var(--coral) !important; }
 
     /* ── Hero ────────────────────────────────────────────── */
     .hero {
@@ -164,30 +155,36 @@
       box-shadow: 0 4px 20px rgba(244,132,95,0.12);
     }
   </style>
+  <link rel="stylesheet" href="./static/css/refinement.css">
+  <script src="./static/js/media.js" defer></script>
+  <script src="./static/js/contents.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#interactive">Skip to interactive model</a>
 
-<!-- Navbar -->
-<nav class="navbar" role="navigation" aria-label="main navigation">
-  <div class="navbar-brand">
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </a>
-  </div>
-  <div class="navbar-menu">
-    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
-      <a class="navbar-item" href="https://www.epfl.ch/labs/ramdya-lab/">
-        <span class="icon"><i class="fas fa-home"></i></span>
-      </a>
-    </div>
-  </div>
-</nav>
-
+<aside class="page-contents" aria-label="Section navigation">
+  <h2>Contents</h2>
+  <button class="contents-toggle" type="button" aria-expanded="false" aria-controls="contents-links">Contents <span id="contents-current">Overview</span><span class="contents-chevron" aria-hidden="true"></span></button>
+  <nav id="contents-links" aria-label="Page contents">
+    <ol>
+      <li><a href="#overview" aria-current="location">Overview</a></li>
+      <li><a href="#comparison">Ground Truth / PPO</a></li>
+      <li><a href="#interactive">Interactive model</a></li>
+      <li><a href="#pipeline">Pipeline</a></li>
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#reconstruction">Reconstruction</a></li>
+      <li><a href="#optimization">Optimization</a></li>
+      <li><a href="#synergies">Muscle synergies</a></li>
+      <li><a href="#imitation">Imitation learning</a></li>
+      <li><a href="#locomotion">Ground locomotion</a></li>
+      <li><a href="#BibTeX">Citation</a></li>
+    </ol>
+  </nav>
+</aside>
+<main id="page-content">
 
 <!-- Hero -->
-<section class="hero">
+<section class="hero" id="overview">
   <div class="hero-body">
     <div class="container is-max-desktop">
       <div class="columns is-centered">
@@ -205,11 +202,12 @@
             <span class="author-block">
               <a href="https://chuanfang-ning.github.io/">Chuanfang Ning</a><sup>*,1</sup>,</span>
             <span class="author-block">
-              <a href="https://people.epfl.ch/jasper.phelps?lang=en">Jasper S. Phelps</a><sup>1</sup>,</span>
+              <a href="https://jasper.science/">Jasper S. Phelps</a><sup>1</sup>,</span>
             <span class="author-block">
               <a href="https://swangchen.me/">Sibo Wang-Chen</a><sup>1</sup>,</span>
             <span class="author-block">
               <a href="https://www.elishaguy.com/">Guy Elisha</a><sup>1</sup>,</span>
+            <br class="author-row-break">
             <span class="author-block">
               <a href="https://www.uni-bonn.de/en/research-and-teaching/research-profile/transdisciplinary-research-areas/tra-6-sustainable-futures/members-directory/alexander-blanke">Alexander Blanke</a><sup>3</sup>,</span>
             <span class="author-block">
@@ -241,7 +239,7 @@
           <div class="column has-text-centered" style="margin-top: 0.5rem;">
             <div class="publication-links">
               <span class="link-block">
-                <a href="#" class="external-link button is-normal is-rounded btn-coral">
+                <a href="https://openreview.net/pdf?id=6lEjX1getx" class="external-link button is-normal is-rounded btn-coral">
                   <span class="icon"><i class="fas fa-file-pdf"></i></span>
                   <span>Paper</span>
                 </a>
@@ -269,19 +267,18 @@
 
 
 <!-- Teaser: video + Fig1 -->
-<section class="hero teaser">
+<section class="hero teaser" id="comparison">
   <div class="container is-max-desktop">
     <div class="hero-body">
 
       <div class="media-box">
-        <video autoplay muted loop playsinline style="width: 100%; display: block;">
-          <source src="./static/videos/Video2_mujoco_ppo_demo.mp4" type="video/mp4">
+        <video id="ppo-video" aria-label="Ground Truth and PPO comparison" controls muted loop playsinline preload="metadata" poster="./static/videos/ppo-poster.jpg" style="width: 100%; display: block;">
+          <source src="./static/videos/ppo-whole-fly.mp4" type="video/mp4">
         </video>
       </div>
 
       <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
-        Muscle-actuated imitation learning in MuJoCo: a PPO policy drives 15 muscle-tendon units
-        to reproduce recorded <i>Drosophila</i> locomotion kinematics. Colors indicate activation level, ranging from blue (inactive) to red (fully active).
+        <b>Ground truth vs. PPO, viewed from the left.</b> Recorded joint angles are replayed on the left; the policy used in the original paper video is shown on the right, on the same clock. Colors show activation of the 15 left-foreleg muscle–tendon units. Other legs provide static anatomical context. Playback: 0.06× biological speed.
       </p>
 
     </div>
@@ -290,39 +287,45 @@
 
 
 <!-- Interactive Demo -->
-<section class="section" style="padding-bottom: 0;">
+<section class="section explorer-section" id="interactive">
   <div class="container is-max-desktop">
-    <div class="result-card" style="padding: 1.75rem 2rem;">
-      <h2 class="title is-3 section-title" style="margin-bottom: 1rem;">Interactive Demo</h2>
-      <p class="has-text-centered fig-caption" style="margin-top: 0.75rem;">
-        An interactive demo of our musculoskeletal model, running MuJoCo in your browser via <a href="https://github.com/zalo/mujoco_wasm">MuJoCo WebAssembly</a>.
-        You can drag to rotate and scroll to zoom using your mouse. Click on the "Actuators" drop-down to visualize and modify muscle activations to see their effect on joint movements. Note that loading may take up to 30 seconds.
-      </p>
-      <div id="mujoco-demo"
-           style="position: relative; width: 100%; aspect-ratio: 16/9;
-                  border-radius: 12px; overflow: hidden;
-                  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
-                  background: #ebebea;">
-        <div id="loading"
-             style="position: absolute; top: 50%; left: 50%;
-                    transform: translate(-50%,-50%);
-                    color: #555; font-family: sans-serif; font-size: 16px; z-index: 10;">
-          Loading simulation…
-        </div>
+    <div class="result-card explorer-card">
+    <div class="explorer-heading"><h2 class="title is-3">Explore the model interactively</h2></div>
+    <div class="explorer" id="demo-controls" inert>
+      <div class="explorer-toolbar">
+        <div class="segmented" aria-label="Simulation mode"><button data-mode="experiment" aria-pressed="true">Muscle experiment</button><button data-mode="replay" aria-pressed="false">Policy replay</button></div>
+        <span id="demo-status" role="status">Loading model…</span>
       </div>
+      <div class="explorer-body">
+        <div class="viewport-column">
+          <div class="view-toolbar" aria-label="Camera views"><button data-view="whole" aria-pressed="true">Whole fly</button><button data-view="side" aria-pressed="false">Side</button><button data-view="top" aria-pressed="false">Top</button><button data-view="muscles" aria-pressed="false">Muscle detail</button></div>
+          <div id="mujoco-demo" role="img" aria-label="Interactive 3D fly model; use the camera buttons or drag to rotate"><div id="loading"><span class="loading-orbit" aria-hidden="true"></span><strong>Preparing your fly</strong><p>Loading anatomy and MuJoCo physics…</p></div></div>
+          <div class="viewport-footer"><span>Drag to orbit · scroll to zoom</span><span>Left foreleg · 15 MTUs</span></div>
+          <div class="playback"><button id="demo-play" class="primary-control" hidden>Pause</button><span id="live-indicator" class="live-indicator">Live response</span><button id="demo-reset">Reset</button><label class="sr-only" for="timeline">Replay frame</label><input id="timeline" type="range" min="0" max="209" value="0" step="1"><output id="frame-time">0.000 s</output><label class="sr-only" for="playback-speed">Playback speed</label><select id="playback-speed"><option value=".5">0.03× speed</option><option value="1" selected>0.06× speed</option><option value="2">0.12× speed</option></select></div>
+        </div>
+        <aside class="muscle-panel" aria-label="Muscle activity and controls">
+          <div class="panel-heading"><h3 id="control-label">Excitation u(t)</h3><span id="frame-count">1 / 210</span></div>
+          <p id="mode-note">Move a slider to stimulate a muscle. The leg responds immediately; colors show its resulting activation.</p>
+          <div class="activation-legend"><div></div><span>0 · inactive</span><span>1 · fully active</span></div>
+          <div class="muscle-groups" aria-label="Muscle joint group"><button data-group="coxa" aria-pressed="true" title="Thorax–coxa">Thorax–coxa</button><button data-group="trochanter" aria-pressed="false" title="Coxa–trochanter">Coxa–troch.</button><button data-group="tibia" aria-pressed="false" title="Femur–tibia">Femur–tibia</button></div>
+          <div id="muscle-controls"></div><button id="zero-muscles" hidden>Clear all excitations</button>
+          <div class="cuticle-control"><label for="cuticle">Cuticle opacity</label><output id="cuticle-value">32%</output><input id="cuticle" type="range" min=".05" max="1" step=".01" value=".32"></div>
+        </aside>
+      </div>
+    </div>
+    <p class="demo-credit">Physics powered by <a href="https://github.com/zalo/mujoco_wasm">MuJoCo WebAssembly</a>.</p>
     </div>
   </div>
 </section>
-<script type="module" src="./static/demo/assets/index-DyQUKGAi.js"></script>
-
+<script type="module" src="./static/demo/explorer.js"></script>
 
 <!-- Fig1 continues in teaser -->
-<section class="hero teaser" style="padding-top: 0;">
+<section id="pipeline" class="hero teaser" style="padding-top: 0;">
   <div class="container is-max-desktop">
     <div class="hero-body" style="padding-top: 2rem;">
 
-      <div style="margin-top: 0;" class="media-box">
-        <img src="./static/images/Fig1_model_v2_PR.png"
+      <div style="margin-top: 0;" class="overview-figure">
+        <img src="./static/images/overview-refined.svg"
              alt="Pipeline to develop Drosophila leg musculoskeletal models"
              style="width: 100%; display: block;">
       </div>
@@ -336,7 +339,7 @@
 
 
 <!-- Abstract -->
-<section class="section">
+<section class="section" id="abstract">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
@@ -360,7 +363,7 @@
   <div class="container is-max-desktop">
 
     <!-- Figure 2 -->
-    <div class="result-card">
+    <div class="result-card" id="reconstruction">
       <h2 class="title is-3 section-title">Muscle Reconstructions</h2>
       <div class="content has-text-justified">
         <p>
@@ -382,7 +385,7 @@
     </div>
 
     <!-- Figure 3 -->
-    <div class="result-card">
+    <div class="result-card" id="optimization">
       <h2 class="title is-3 section-title">Muscle Model Optimization</h2>
       <div class="content has-text-justified">
         <p>
@@ -401,19 +404,20 @@
       </p>
 
       <div class="media-box">
-        <video autoplay muted loop playsinline style="width: 100%; display: block;">
-          <source src="./static/videos/Video1-OpensimvsKR_.mp4" type="video/mp4">
+        <video id="opensim-video" aria-label="Recorded kinematics and forward dynamics comparison" controls muted loop playsinline preload="metadata" poster="./static/videos/opensim-poster.jpg" style="width: 100%; display: block;">
+          <source src="./static/videos/opensim-comparison.mp4" type="video/mp4">
         </video>
       </div>
 
+      <div class="video-chapters" id="opensim-chapters" aria-label="OpenSim video chapters"></div>
       <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
-        Kinematic replay of the ground truth joint angles (left) vs. forward dynamics simulation using optimized muscle parameters (right) in OpenSim.
+        <b>Recorded kinematics vs. predicted movement.</b> The two views remain synchronized: kinematic replay on the left, and static-optimization / forward-dynamics results on the right. Original OpenSim trajectories, shown at 0.04× biological speed.
       </p>
 
     </div>
 
     <!-- Figure 4 -->
-    <div class="result-card">
+    <div class="result-card" id="synergies">
       <h2 class="title is-3 section-title">Muscle Synergies During Walking and Grooming</h2>
       <div class="content has-text-justified">
         <p>
@@ -437,7 +441,7 @@
     </div>
 
     <!-- Figure 5 -->
-    <div class="result-card">
+    <div class="result-card" id="imitation">
       <h2 class="title is-3 section-title">Passive Joint Properties Facilitate Imitation Learning</h2>
       <div class="content has-text-justified">
         <p>
@@ -466,41 +470,25 @@
 
 
 <!-- Ground Locomotion -->
-<section class="section" style="padding-top: 0;">
-  <div class="container is-max-desktop">
-    <div class="result-card">
-      <h2 class="title is-3 section-title">Ground Locomotion</h2>
-      <div class="content has-text-justified">
-        <p>
-          The muscle parameter optimization and imitation learning experiments described above were performed without contact forces: the fly model moves through free space while tracking recorded joint angle trajectories. Despite this, the optimized musculoskeletal model <b>transfers to ground locomotion without any additional training or fine-tuning</b>, suggesting that the muscles produces sufficent forces to support the body weight.
-        </p>
-      </div>
-      <div class="media-box">
-        <video autoplay muted loop playsinline style="width: 100%; display: block;">
-          <source src="./static/videos/Video3-locomotion_contact_LFmuscle_.mp4" type="video/mp4">
-        </video>
-      </div>
-      <p class="has-text-centered teaser-caption" style="margin-top: 1.1rem;">
-        The muscle-actuated model walking on the ground in MuJoCo.
-        The front legs are actuated by the muscle model while the middle and hind legs are actuated by direct torque control to provide support.
-      </p>
-    </div>
-  </div>
+<section id="locomotion" class="section" style="padding-top:0">
+  <div class="container is-max-desktop"><div class="result-card">
+    <h2 class="title is-3 section-title">Ground Locomotion</h2>
+    <div class="content has-text-justified"><p>The muscle parameter optimization and imitation learning experiments described above were performed without contact forces: the fly model moves through free space while tracking recorded joint angle trajectories. Despite this, the optimized musculoskeletal model <b>transfers to ground locomotion without any additional training or fine-tuning</b>, suggesting that the muscles produce sufficient forces to support the body weight.</p></div>
+    <div class="media-box"><video id="ground-video" aria-label="Fly walking on a kitchen counter with muscle activation" controls muted loop playsinline preload="metadata" poster="./static/videos/ground-poster.jpg" style="width:100%;display:block"><source src="./static/videos/ground-locomotion.mp4" type="video/mp4"></video></div>
+    <p class="has-text-centered teaser-caption" style="margin-top:1.1rem"><b>Ground locomotion in a kitchen.</b> Replayed at 0.1× biological speed. In the source simulation, the left foreleg is muscle-actuated and the other five legs are position-controlled. Colors show replayed left-foreleg muscle activation.</p>
+  </div></div>
 </section>
-
 
 <!-- BibTeX -->
 <section class="section" id="BibTeX" style="padding-top: 0;">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
-    <pre><code>@misc{ozdil2025musculofly,
-      title={Musculoskeletal simulation of limb movement biomechanics in Drosophila melanogaster},
+    <pre><code>@inproceedings{ozdil2026musculoskeletal,
+      title={Musculoskeletal simulation of limb movement biomechanics in {Drosophila melanogaster}},
       author={Pembe Gizem Özdil and Chuanfang Ning and Jasper S. Phelps and Sibo Wang-Chen and Guy Elisha and Alexander Blanke and Auke Ijspeert and Pavan Ramdya},
-      year={2025},
-      eprint={2509.06426},
-      archivePrefix={arXiv},
-      primaryClass={q-bio.NC},
-      url={https://arxiv.org/abs/2509.06426},
+      booktitle={The Fourteenth International Conference on Learning Representations},
+      year={2026},
+      url={https://openreview.net/forum?id=6lEjX1getx}
 }</code></pre>
   </div>
 </section>
@@ -520,5 +508,6 @@
   </div>
 </footer>
 
+</main>
 </body>
 </html>

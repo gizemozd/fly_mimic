@@ -1,0 +1,26 @@
+[
+  {
+    "time": 0.0,
+    "label": "Grooming \u00b7 thorax\u2013coxa"
+  },
+  {
+    "time": 10.711,
+    "label": "Walking \u00b7 thorax\u2013coxa"
+  },
+  {
+    "time": 21.421,
+    "label": "Grooming \u00b7 coxa\u2013trochanter"
+  },
+  {
+    "time": 32.165,
+    "label": "Walking \u00b7 coxa\u2013trochanter"
+  },
+  {
+    "time": 43.21,
+    "label": "Grooming \u00b7 femur\u2013tibia"
+  },
+  {
+    "time": 53.987,
+    "label": "Walking \u00b7 femur\u2013tibia"
+  }
+]
